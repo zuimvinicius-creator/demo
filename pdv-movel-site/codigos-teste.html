@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Códigos de teste PDV</title>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+body{margin:0;background:#F2F2F2;color:#1C1C1C;font-family:Mulish,system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:210mm;margin:0 auto;padding:24px 16px}
+.top{background:#3350F0;color:#fff;border-radius:14px;padding:18px 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-size:24px;font-weight:800;line-height:1.15}
+.top p{margin:6px 0 0;font-size:14px;line-height:1.4;max-width:60ch}
+.pr{height:44px;border:0;border-radius:10px;background:#fff;color:#3350F0;font:inherit;font-size:15px;font-weight:800;padding:0 16px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.tag{background:#fff;border:1.5px dashed #9A9A9A;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;break-inside:avoid;page-break-inside:avoid}
+.nm{font-size:14px;font-weight:800;line-height:1.3;min-height:36px}
+.meta{font-size:13px;color:#444;display:flex;justify-content:space-between;gap:8px}
+.meta b{color:#1C1C1C;font-size:15px}
+.bc{display:block;width:100%;max-width:62mm;height:auto;margin:6px auto 0}
+.blk{border-color:#B3141F}
+.blk .meta span{color:#B3141F;font-weight:800}
+.foot{margin-top:14px;font-size:13px;color:#555;line-height:1.45}
+@media (max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media print{body{background:#fff}.wrap{padding:0;max-width:none}.pr{display:none}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Códigos de teste · PDV Móvel</h1>
+      <p>Na sacola, toque no código de barras e use "Fotografar código de barras". Funciona com a folha impressa ou com esta página aberta em outra tela.</p>
+    </div>
+    <button class="pr" type="button" onclick="window.print()">Imprimir</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">EANs fictícios com prefixo 200 (faixa de uso interno), iguais aos do catálogo do protótipo. Produtos e preços são de demonstração. O último código testa o bloqueio de controlados na contingência.</p>
+</div>
+<script>
+'use strict';
+/* Mesmo catálogo do protótipo (index.html) */
+var ean13 = function (b) { var s = 0; for (var i = 0; i < 12; i++) s += (+b[i]) * (i % 2 ? 3 : 1); return b + ((10 - s % 10) % 10); };
+var BRL = function (v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); };
+var ITEMS = [
+  { nome: 'Pomada Massageadora Fisiofort Premium Bio Instinto 150g', ean: ean13('200000000101'), preco: 17.87 },
+  { nome: 'Lâmina Gillette Mach3 Regular com 2 Unidades', ean: ean13('200000000102'), preco: 26.9 },
+  { nome: 'Diovan Hct 320/25mg com 28 Comprimidos', ean: ean13('200000000103'), preco: 169.97 },
+  { nome: 'Fralda Pampers Confort Sec XG com 44 unidades', ean: ean13('200000000104'), preco: 89.9 },
+  { nome: 'Fralda Huggies XG com 56 unidades', ean: ean13('200000000105'), preco: 72.9 },
+  { nome: 'Medicamento de controle especial (exemplo)', ean: ean13('200000000199'), preco: 0, blocked: true }
+];
+/* Codificação EAN-13: conjuntos L, G e R e paridade pelo primeiro dígito */
+var L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
+var R = L.map(function (p) { return p.replace(/./g, function (b) { return b === '1' ? '0' : '1'; }); });
+var G = R.map(function (p) { return p.split('').reverse().join(''); });
+var PAR = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+function svgEan(code) {
+  var par = PAR[+code[0]], bits = '101', i;
+  for (i = 1; i < 7; i++) bits += (par[i - 1] === 'L' ? L : G)[+code[i]];
+  bits += '01010';
+  for (i = 7; i < 13; i++) bits += R[+code[i]];
+  bits += '101';
+  var q = 11, W = q + bits.length + 7, H = 70, guard = function (k) { return k < 3 || (k >= 45 && k < 50) || k >= 92; }, rects = '';
+  for (i = 0; i < bits.length; i++) if (bits[i] === '1') rects += '<rect x="' + (q + i) + '" y="0" width="1" height="' + (guard(i) ? H - 2 : H - 9) + '"/>';
+  var t = function (x, s) { return '<text x="' + x + '" y="' + (H + 1) + '" font-size="9" text-anchor="middle" font-family="monospace">' + s + '</text>'; };
+  return '<svg class="bc" viewBox="0 0 ' + W + ' ' + (H + 3) + '" role="img" aria-label="Código de barras EAN ' + code + '">' +
+    '<rect width="' + W + '" height="' + (H + 3) + '" fill="#fff"/><g fill="#000" shape-rendering="crispEdges">' + rects + '</g>' +
+    t(5, code[0]) + t(q + 24, code.slice(1, 7)) + t(q + 70, code.slice(7)) + '</svg>';
+}
+/* Dentro do Artifact (página em iframe) a impressão é bloqueada: esconde o botão */
+try { if (window.self !== window.top) document.querySelector('.pr').hidden = true; } catch (e) { document.querySelector('.pr').hidden = true; }
+document.getElementById('grid').innerHTML = ITEMS.map(function (p) {
+  return '<div class="tag' + (p.blocked ? ' blk' : '') + '"><div class="nm">' + p.nome + '</div>' +
+    '<div class="meta"><span>' + (p.blocked ? 'Deve ser recusado' : 'Preço de demonstração') + '</span>' + (p.blocked ? '' : '<b>' + BRL(p.preco) + '</b>') + '</div>' +
+    svgEan(p.ean) + '</div>';
+}).join('');
+</script>
+</body>
+</html>

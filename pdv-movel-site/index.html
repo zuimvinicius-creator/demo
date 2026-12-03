@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#3350F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PDV Móvel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>PDV Móvel Contingência</title>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#3350F0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#D9D9D9}
+body{font-family:Mulish,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1C1C}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;width:100%;max-width:430px;margin:0 auto;position:relative;overflow:hidden;background:#F2F2F2}
+@media (min-width:520px){body{display:flex;align-items:center;justify-content:center}#app{height:min(100dvh,880px);border-radius:28px;box-shadow:0 10px 40px rgba(0,0,0,.25)}}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hd,.hh{background:var(--accent);color:#fff;border-radius:0 0 20px 20px;z-index:2}
+.hd{display:flex;align-items:center;min-height:64px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
+.hh{padding:calc(env(safe-area-inset-top) + 14px) 16px 0}
+.ht{flex:1;text-align:center;font-size:18px;font-weight:800}
+.bk{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.22);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.strip{background:#B84E0A;color:#fff;font-size:12px;font-weight:800;letter-spacing:.3px;text-align:center;padding:6px 8px}
+.foot{background:#fff;box-shadow:0 -1px 0 #E0E0E0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px}
+.foot.bagf{gap:12px}
+.nav{background:#fff;box-shadow:0 -1px 0 #E0E0E0;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.nv{flex:1;min-height:60px;font-size:11px;font-weight:700;color:#444;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.card{background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.field{width:100%;height:48px;border:1px solid #8C8C8C;border-radius:10px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:#1C1C1C}
+.field:focus{outline:2px solid var(--accent)}
+.lbl{font-size:13px;font-weight:700;color:#333}
+.mut{font-size:13px;color:#555;line-height:1.35}
+.err{font-size:13px;font-weight:700;color:#B3141F}
+.btn{height:48px;border-radius:10px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;padding:0 16px;border:1.5px solid var(--accent);background:#fff;color:var(--accent)}
+.btn.p{background:var(--accent);color:#fff}.btn.g{background:#66CB9B;border-color:#66CB9B;color:#08392A}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.fx{flex:1}
+.lnk{background:none;border:0;padding:0 4px;font:inherit;font-size:14px;font-weight:800;color:var(--accent);cursor:pointer;min-height:44px}
+.qb{width:44px;height:44px;border-radius:22px;border:0;background:#66CB9B;color:#08392A;font-size:22px;font-weight:800;cursor:pointer}
+.opt{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1.5px solid #8C8C8C;border-radius:10px;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#1C1C1C;cursor:pointer;text-align:left;width:100%}
+.opt.sel{border-color:var(--accent);background:#EAEEFF;color:#1B2FA8}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;align-self:flex-start}
+.c-ok{background:#DDF5E8;color:#0B5B3A}.c-pe{background:#FFF1D6;color:#7A4B00}.c-dv{background:#FDE3E5;color:#A3131E}.c-ex{background:#F1E4FD;color:#5B14A3}
+.col{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stp{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}
+.stp i{flex:1;height:3px;background:#F58A4B}
+.qr{display:grid;grid-template-columns:repeat(21,8px);grid-auto-rows:8px;background:#fff;padding:8px;border:1px solid #CFCFCF}
+.qr i{display:block}
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:5;display:flex;flex-direction:column;justify-content:flex-end}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:min(92%,760px);overflow-y:auto}
+.srch{display:flex;align-items:center;gap:6px;height:48px;background:#fff;border:1px solid #8C8C8C;border-radius:12px;padding:0 4px 0 12px}
+.srch:focus-within{outline:2px solid var(--accent)}
+.srch input{flex:1;min-width:0;height:100%;border:0;outline:0;font:inherit;font-size:16px;background:none;color:#1C1C1C}
+.ib{width:44px;height:44px;border:0;border-radius:10px;background:#EAEEFF;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.res{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:1px solid #EEE;padding-bottom:8px}
+.res:last-child{border-bottom:0;padding-bottom:0}
+.cam{position:relative;width:100%;aspect-ratio:4/3;background:#111;border-radius:12px;overflow:hidden}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.aim{position:absolute;left:10%;right:10%;top:50%;height:2px;background:#FF4D4D;box-shadow:0 0 8px #FF4D4D}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:6;background:#1C1C1C;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:700;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+var BRL = function (v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+var num = function (t) { return parseFloat(String(t).replace(',', '.')); };
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var hhmm = function () { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+var fold = function (s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+/* EAN-13 com dígito verificador. Prefixo 200 = faixa de uso interno (GS1), não colide com produtos reais. */
+var ean13 = function (b) { var s = 0; for (var i = 0; i < 12; i++) s += (+b[i]) * (i % 2 ? 3 : 1); return b + ((10 - s % 10) % 10); };
+
+var LIMIT = 0.15;
+var DEMO_LOGIN = { email: 'filial.costaesilva@exemplo.com.br', senha: 'Demo@2026' };
+var MAT_EXEMPLO = '10234';
+var TOKEN_EXEMPLO = '482915';
+var MOTIVOS = ['Promoção da loja (ex.: L3P2) não refletida no app', 'Preço anunciado na loja menor que o do app', 'Outra intercorrência de preço'];
+var BACK = { operator: 'home', bag: 'operator', payment: 'bag', customer: 'payment', done: 'home' };
+var TITLES = { login: 'Entrar', operator: 'Venda de contingência', bag: 'Minha Sacola', payment: 'Pagamento', customer: 'Nota fiscal', done: 'Venda concluída' };
+var CATALOG = [
+  { nome: 'Pomada Massageadora Fisiofort Premium Bio Instinto 150g', ean: ean13('200000000101'), de: 19.99, preco: 17.87 },
+  { nome: 'Lâmina Gillette Mach3 Regular com 2 Unidades', ean: ean13('200000000102'), de: 0, preco: 26.9 },
+  { nome: 'Diovan Hct 320/25mg com 28 Comprimidos', ean: ean13('200000000103'), de: 187.06, preco: 169.97 },
+  { nome: 'Fralda Pampers Confort Sec XG com 44 unidades', ean: ean13('200000000104'), de: 0, preco: 89.9, sub: 'Semana das Fraldas' },
+  { nome: 'Fralda Huggies XG com 56 unidades', ean: ean13('200000000105'), de: 0, preco: 72.9, sub: 'Semana das Fraldas' },
+  { nome: 'Medicamento de controle especial (exemplo)', ean: ean13('200000000199'), de: 0, preco: 0, blocked: true }
+];
+
+function makeQr() {
+  var n = 21, out = [], seed = 7;
+  var rnd = function () { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return ((seed >> 8) % 2) === 0; };
+  var finder = function (r, c) { return r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4); };
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+    var on;
+    if (r < 7 && c < 7) on = finder(r, c);
+    else if (r < 7 && c >= n - 7) on = finder(r, c - (n - 7));
+    else if (r >= n - 7 && c < 7) on = finder(r - (n - 7), c);
+    else if (r === 7 || c === 7 || r === n - 8 || c === n - 8) on = false;
+    else on = rnd();
+    out.push('<i style="background:' + (on ? '#111' : '#fff') + '"></i>');
+  }
+  return '<div class="qr" role="img" aria-label="QR code de exemplo">' + out.join('') + '</div>';
+}
+var QR = makeQr();
+
+var S0 = function () { return {
+  screen: 'login', email: '', senha: '', typing: false, loginErr: '',
+  matricula: '', cpf: '', opError: '',
+  cart: [], q: '', scan: false, eanManual: '', adj: null, adjError: '', toast: '', confirmReset: false,
+  contactType: 'email', contact: '',
+  pay: '', cashRecv: '', cardKind: 'Débito', nsu: '', ocr: false, ocrBusy: false, pixPaid: false,
+  convChannel: 'SMS', convPhone: '', convSent: false, convToken: '', convErr: '', convOk: false,
+  sales: [], last: null
+}; };
+var S = S0();
+
+/* ---------- cálculos ---------- */
+var total = function () { return S.cart.reduce(function (a, i) { return a + i.preco * i.qtd; }, 0); };
+var matOk = function () { return /^\d+$/.test(S.matricula); };
+var loginOk = function () { return /\S+@\S+\.\S+/.test(S.email) && S.senha.length > 0 && !S.typing; };
+var contactOk = function () {
+  if (S.contactType === 'qr') return true;
+  if (S.contactType === 'email') return /\S+@\S+\.\S+/.test(S.contact);
+  return S.contact.replace(/\D/g, '').length >= 10;
+};
+var cardErr = function () { return S.nsu && !/^\d{6,}$/.test(S.nsu) ? 'O NSU deve ter ao menos 6 números.' : ''; };
+var payOk = function () {
+  var t = total();
+  if (S.pay === 'cash') return num(S.cashRecv) >= t;
+  if (S.pay === 'card') return /^\d{6,}$/.test(S.nsu);
+  if (S.pay === 'pix') return S.pixPaid;
+  if (S.pay === 'conv') return S.convOk;
+  return false;
+};
+var trocoTxt = function () {
+  var r = num(S.cashRecv), t = total();
+  return r >= t ? 'Troco: ' + BRL(r - t) : (S.cashRecv ? 'Valor menor que o total.' : 'Informe o valor recebido.');
+};
+var searchRes = function () {
+  var q = fold(S.q.trim());
+  if (q.length < 2) return [];
+  return CATALOG.filter(function (p) { return fold(p.nome).indexOf(q) >= 0 || p.ean.indexOf(q) >= 0; }).slice(0, 6);
+};
+/* EAN fora do catálogo da demo: entra com preço simulado, sempre o mesmo para o mesmo código */
+var genericProduct = function (ean) {
+  var s = 0; for (var i = 0; i < ean.length; i++) s = (s * 31 + (+ean[i])) % 9973;
+  return { nome: 'Produto EAN ' + ean + ' (preço simulado)', ean: ean, de: 0, preco: 4.9 + (s % 90) };
+};
+var findEan = function (code) {
+  var c = String(code).replace(/\D/g, '');
+  if (!/^\d{8,14}$/.test(c)) return { err: 'Código inválido. O EAN tem de 8 a 14 números.' };
+  var p = CATALOG.filter(function (x) { return x.ean === c; })[0];
+  if (p && p.blocked) return { err: 'Indisponível em contingência: ' + p.nome };
+  return { p: p || genericProduct(c) };
+};
+var addProduct = function (p) {
+  var ex = S.cart.filter(function (x) { return x.ean === p.ean; })[0];
+  if (ex) ex.qtd++; else S.cart.push({ nome: p.nome, ean: p.ean, de: p.de, precoApp: p.preco, preco: p.preco, qtd: 1, motivo: '' });
+};
+
+/* ---------- peças de HTML ---------- */
+var IC_BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+var IC_SEARCH = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3350F0" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+var IC_BARCODE = '<svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="#3350F0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3v16M7 3v16M12 3v16M16 3v16M20 3v16M23 3v16"/></svg>';
+var IC_RESET = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>';
+var optBtn = function (label, sel, act, arg, extra) { return '<button class="opt ' + (sel ? 'sel' : '') + '" data-act="' + act + '" data-arg="' + arg + '"' + (extra || '') + '>' + esc(label) + '</button>'; };
+
+function headerHTML() {
+  if (S.screen === 'home') {
+    return '<div class="hh"><div style="display:flex;align-items:center;gap:10px;height:48px;background:#fff;border-radius:12px;padding:0 12px;color:#444">' +
+      IC_SEARCH + '<span style="flex:1;font-size:15px">Buscar no APP da DC</span>' + IC_BARCODE + '</div>' +
+      '<div style="display:flex;margin-top:12px;font-size:16px;font-weight:800"><div style="flex:1;text-align:center;padding-bottom:8px;border-bottom:3px solid #fff">Início</div><div style="flex:1;text-align:center;opacity:.9">Cupons</div><div style="flex:1;text-align:center;opacity:.9">Lojas</div></div></div>';
+  }
+  var back = BACK[S.screen] ? '<button class="bk" aria-label="Voltar" data-act="back">' + IC_BACK + '</button>' : '<span style="width:44px"></span>';
+  var reset = S.screen === 'login' ? '<span style="width:44px"></span>' : '<button class="bk" aria-label="Reiniciar simulação" title="Reiniciar simulação" data-act="askReset">' + IC_RESET + '</button>';
+  return '<div class="hd">' + back + '<div class="ht">' + TITLES[S.screen] + '</div>' + reset + '</div>';
+}
+function stripHTML() {
+  if (S.screen === 'login' || S.screen === 'home') return '';
+  return '<div class="strip">MODO CONTINGÊNCIA' + (matOk() && S.screen !== 'operator' ? ' · OPERADOR ' + esc(S.matricula) : ' · DC JOINVILLE COSTA E SILVA') + '</div>';
+}
+
+function bLogin() {
+  return '<div class="col" style="padding:20px 16px"><div class="card" style="padding:20px 16px"><h2 style="margin:0;font-size:18px;color:var(--accent);text-align:center">Entrar como usuário da filial</h2>' +
+    '<p class="mut" style="margin:0;text-align:center">Usuário exclusivo da filial, liberado para a venda de contingência.</p>' +
+    '<label class="lbl" for="em">E-mail do usuário da filial</label><input id="em" class="field" type="email" autocomplete="off" placeholder="' + DEMO_LOGIN.email + '" data-in="email" value="' + esc(S.email) + '">' +
+    '<label class="lbl" for="pw">Senha</label><input id="pw" class="field" type="password" autocomplete="off" data-in="senha" value="' + esc(S.senha) + '">' +
+    (S.loginErr ? '<div class="err">' + esc(S.loginErr) + '</div>' : '') + '</div>' +
+    '<div style="display:flex;flex-direction:column;align-items:center;gap:0"><p class="mut" style="margin:0;text-align:center">Protótipo com dados fictícios.</p>' +
+    '<button class="lnk" style="font-size:13px;font-weight:700;color:#555;text-decoration:underline"' + (S.typing ? ' disabled' : '') + ' data-act="simLogin">Preencher login de demonstração</button></div></div>';
+}
+function bHome() {
+  var n = S.sales.length, tot = S.sales.reduce(function (a, x) { return a + x.total; }, 0);
+  var lista = S.sales.map(function (x) { return '<div class="row" style="font-size:14px"><span><b>' + x.id + '</b> · ' + x.hora + ' · ' + esc(x.forma) + '</span><b>' + BRL(x.total) + '</b></div>'; }).join('');
+  return '<div class="col"><div class="mut" style="font-weight:700">DC JOINVILLE COSTA E SILVA · usuário da filial</div>' +
+    '<div class="card" style="background:#FFF0E4;gap:8px"><div style="font-size:18px;font-weight:800;color:#8F3A06">Venda de contingência</div>' +
+    '<div style="font-size:14px;color:#3A2A1E;line-height:1.4">Loja sem energia ou com o sistema fora do ar? Registre a venda pelo app. Sempre disponível, sem precisar de liberação.</div>' +
+    '<button class="btn p" data-act="go" data-arg="operator">Iniciar venda de contingência</button></div>' +
+    '<div class="card"><div style="font-size:16px;font-weight:800">Vendas desta contingência</div>' +
+    '<div class="mut">' + (n ? n + ' venda(s) · ' + BRL(tot) : 'Nenhuma venda registrada ainda.') + '</div>' + lista +
+    '<div class="mut">Quando a energia voltar, estas vendas aparecem no sistema da loja e a filial faz a conciliação lá, com os comprovantes do cartão.</div></div>' +
+    '<button class="lnk" style="align-self:center;font-size:13px;font-weight:700;color:#555" data-act="askReset">Reiniciar simulação</button></div>';
+}
+function bOperator() {
+  return '<div class="col"><div class="card"><label class="lbl" for="mat">Matrícula do operador</label>' +
+    '<input id="mat" class="field" type="text" inputmode="numeric" placeholder="Ex.: ' + MAT_EXEMPLO + '" data-in="matricula" value="' + esc(S.matricula) + '">' +
+    (S.opError ? '<div class="err">' + esc(S.opError) + '</div>' : '') +
+    '<div class="mut">Fica gravada em toda venda. Matrícula de exemplo: <b>' + MAT_EXEMPLO + '</b>. Nesta simulação qualquer número é aceito.</div></div>' +
+    '<div class="card"><label class="lbl" for="cpf">CPF do cliente (opcional)</label>' +
+    '<input id="cpf" class="field" type="text" inputmode="numeric" placeholder="000.000.000-00" data-in="cpf" value="' + esc(S.cpf) + '">' +
+    '<div class="mut">Com o CPF, descontos de laboratório (PBM) e convênios cadastrados valem como no app.</div></div>' +
+    '<div class="card" style="background:#EEF1FF"><div style="font-size:14px;font-weight:800;color:#1B2FA8">Não disponível em contingência</div><div class="mut" style="color:#333">Medicamentos controlados e Farmácia Popular.</div></div></div>';
+}
+function resultsHTML() {
+  var q = S.q.trim();
+  if (q.length < 2) return '';
+  var r = searchRes(), digits = q.replace(/\D/g, '');
+  var rows = r.map(function (p) {
+    return '<div class="res"><div style="flex:1;font-size:14px;font-weight:700;line-height:1.3">' + esc(p.nome) + '<div class="mut">' + (p.blocked ? 'Indisponível em contingência' : (p.sub ? esc(p.sub) + ' · ' : '') + BRL(p.preco)) + '</div></div>' +
+      '<button class="btn" style="height:44px"' + (p.blocked ? ' disabled' : '') + ' data-act="addEan" data-arg="' + p.ean + '">Adicionar</button></div>';
+  }).join('');
+  if (!r.length && /^\d{8,14}$/.test(q) && digits === q) {
+    rows = '<div class="res"><div style="flex:1;font-size:14px;font-weight:700;line-height:1.3">EAN ' + esc(q) + '<div class="mut">Fora do catálogo da demonstração · preço simulado</div></div><button class="btn" style="height:44px" data-act="addEan" data-arg="' + esc(q) + '">Adicionar</button></div>';
+  }
+  return '<div class="card" style="gap:8px">' + (rows || '<div class="mut">Nenhum produto encontrado.</div>') + '</div>';
+}
+function bBag() {
+  var items = S.cart.map(function (it, i) {
+    return '<div class="card"><div style="display:flex;justify-content:space-between;gap:12px"><div style="flex:1;font-size:15px;font-weight:700;line-height:1.3">' + esc(it.nome) + '</div>' +
+      '<div style="text-align:right;white-space:nowrap">' + ((it.motivo || it.de) ? '<div style="font-size:12px;color:#555;text-decoration:line-through">' + BRL(it.motivo ? it.precoApp : it.de) + '</div>' : '') +
+      '<div style="font-size:17px;font-weight:800">' + BRL(it.preco) + '</div></div></div>' +
+      (it.motivo ? '<div class="chip c-ex">Exceção de preço · ' + esc(it.motivo) + '</div>' : '') +
+      '<div class="row"><div style="display:flex;gap:10px"><button class="lnk" data-act="openAdj" data-arg="' + i + '">Ajustar preço</button><button class="lnk" data-act="remove" data-arg="' + i + '">Remover</button></div>' +
+      '<div style="display:flex;align-items:center;gap:10px"><button class="qb" aria-label="Diminuir quantidade" data-act="dec" data-arg="' + i + '">−</button><span style="min-width:16px;text-align:center;font-weight:800">' + it.qtd + '</span><button class="qb" aria-label="Aumentar quantidade" data-act="inc" data-arg="' + i + '">+</button></div></div></div>';
+  }).join('');
+  var search = '<div class="srch">' + IC_SEARCH + '<input type="search" aria-label="Buscar produto por nome ou código" placeholder="Buscar produto ou EAN" data-in="q" value="' + esc(S.q) + '">' +
+    '<button class="ib" aria-label="Bipar com a câmera" data-act="openScan">' + IC_BARCODE + '</button></div>';
+  var empty = S.cart.length ? '' : '<div class="card" style="align-items:center;text-align:center"><div style="font-size:15px;font-weight:800">Sacola vazia</div><div class="mut">Busque pelo nome ou toque no código de barras para bipar o produto com a câmera.</div></div>';
+  var sim = '<div style="display:flex;justify-content:flex-end;margin:-6px 0 -8px"><button class="lnk" style="font-size:13px;font-weight:700;color:#555" data-act="simScan">Simular bipe dos produtos</button></div>';
+  return '<div class="col" style="gap:10px">' + search + sim + '<div id="d-res">' + resultsHTML() + '</div>' + empty + items + '</div>';
+}
+function bCustomer() {
+  var opts = [['email', 'E-mail'], ['sms', 'SMS'], ['whatsapp', 'WhatsApp'], ['qr', 'QR code na tela']].map(function (c) { return optBtn(c[1], S.contactType === c[0], 'pickContact', c[0]); }).join('');
+  var lab = { email: 'E-mail do cliente', sms: 'Celular do cliente (SMS)', whatsapp: 'WhatsApp do cliente' }[S.contactType];
+  var field = S.contactType === 'qr' ? '<div class="mut">O QR code da NFC-e aparece na tela ao finalizar. O cliente lê com o próprio celular.</div>' :
+    '<label class="lbl" for="ct">' + lab + '</label><input id="ct" class="field" type="' + (S.contactType === 'email' ? 'email' : 'tel') + '" placeholder="' + (S.contactType === 'email' ? 'cliente@exemplo.com' : '(00) 00000-0000') + '" data-in="contact" value="' + esc(S.contact) + '">';
+  return '<div class="col"><div class="stp"><span style="color:#666">Pagamento</span><i></i><span style="color:#B84E0A">Nota fiscal</span></div>' +
+    '<div class="card"><div style="font-size:16px;font-weight:800">Nota fiscal do cliente</div>' + opts + field + '</div>' +
+    '<div class="mut">CPF informado: ' + (S.cpf ? 'informado (PBM e convênios aplicados como no app)' : 'não informado') + '</div></div>';
+}
+function convHTML() {
+  if (S.convOk) return '<div class="card"><div class="chip c-ok">Convênio autorizado</div><div class="mut">Token validado · enviado por ' + esc(S.convChannel) + ' para ' + esc(S.convPhone) + '.</div></div>';
+  var head = '<div class="mut">Fluxo de convênio do app: CPF e convênios vinculados. O token vai por SMS ou WhatsApp para o celular do cliente.</div>';
+  if (!S.convSent) {
+    return '<div class="card">' + head +
+      '<div style="display:flex;gap:8px">' + ['SMS', 'WhatsApp'].map(function (k) { return optBtn(k, S.convChannel === k, 'pickChannel', k); }).join('') + '</div>' +
+      '<label class="lbl" for="cp">Celular do cliente</label><input id="cp" class="field" type="tel" placeholder="(00) 00000-0000" data-in="convPhone" value="' + esc(S.convPhone) + '">' +
+      (S.convErr ? '<div class="err">' + esc(S.convErr) + '</div>' : '') +
+      '<button class="btn" data-act="sendToken">Enviar token ao cliente</button></div>';
+  }
+  return '<div class="card">' + head +
+    '<div class="chip c-pe">Token enviado por ' + esc(S.convChannel) + ' para ' + esc(S.convPhone) + '</div>' +
+    '<label class="lbl" for="tk">Token informado pelo cliente</label><input id="tk" class="field" type="text" inputmode="numeric" maxlength="6" placeholder="000000" data-in="convToken" value="' + esc(S.convToken) + '">' +
+    '<div class="mut">Simulação: token de exemplo <b>' + TOKEN_EXEMPLO + '</b>. Qualquer código de 6 números é aceito.</div>' +
+    (S.convErr ? '<div class="err">' + esc(S.convErr) + '</div>' : '') +
+    '<div style="display:flex;gap:10px"><button class="btn fx" data-act="resendToken">Reenviar</button><button class="btn p fx" data-act="checkToken">Validar token</button></div></div>';
+}
+function bPayment() {
+  var opts = [['cash', 'Dinheiro'], ['card', 'Cartão (maquininha da loja)'], ['pix', 'Pix'], ['conv', 'Convênios']].map(function (p) { return optBtn(p[1], S.pay === p[0], 'pickPay', p[0]); }).join('');
+  var panel = '';
+  if (S.pay === 'cash') {
+    panel = '<div class="card"><label class="lbl" for="rc">Valor recebido (R$)</label><input id="rc" class="field" type="text" inputmode="decimal" placeholder="0,00" data-in="cashRecv" value="' + esc(S.cashRecv) + '"><div class="mut" style="font-weight:700" id="d-troco">' + esc(trocoTxt()) + '</div></div>';
+  } else if (S.pay === 'card') {
+    panel = '<div class="card"><div class="mut">Passe o cartão na maquininha da loja e use o comprovante abaixo.</div>' +
+      '<div style="display:flex;gap:8px">' + ['Débito', 'Crédito'].map(function (k) { return optBtn(k, S.cardKind === k, 'pickKind', k); }).join('') + '</div>' +
+      '<button class="btn" data-act="ocr">' + (S.ocrBusy ? 'Lendo comprovante…' : 'Fotografar comprovante da maquininha') + '</button>' +
+      (S.ocr ? '<div class="chip c-ok">NSU lido do comprovante: confira</div>' : '') +
+      '<label class="lbl" for="n1">NSU</label><input id="n1" class="field" type="text" inputmode="numeric" data-in="nsu" value="' + esc(S.nsu) + '">' +
+      '<div class="mut">O NSU sai impresso no comprovante da maquininha.</div>' +
+      '<div id="d-carderr">' + cardErrHTML() + '</div></div>';
+  } else if (S.pay === 'pix') {
+    panel = '<div class="card" style="align-items:center"><div class="mut">O cliente lê o QR code com o app do banco.</div>' + QR +
+      (S.pixPaid ? '<div class="chip c-ok">Pix confirmado</div>' : '<button class="btn" data-act="payPix">Simular Pix confirmado</button>') + '</div>';
+  } else if (S.pay === 'conv') {
+    panel = convHTML();
+  }
+  return '<div class="col"><div class="stp"><span style="color:#B84E0A">Pagamento</span><i></i><span style="color:#666">Nota fiscal</span></div>' +
+    '<div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><span style="font-weight:800">Total da venda</span><span style="font-size:22px;font-weight:800">' + BRL(total()) + '</span></div>' +
+    '<div class="card"><div style="font-size:16px;font-weight:800">Escolha a forma de pagamento</div>' + opts + '</div>' + panel + '</div>';
+}
+function cardErrHTML() { var e = cardErr(); return e ? '<div class="err">' + esc(e) + '</div>' : ''; }
+function bDone() {
+  var L = S.last;
+  return '<div class="col"><div class="card" style="align-items:center;text-align:center"><div style="width:52px;height:52px;border-radius:26px;background:#66CB9B;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#08392A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>' +
+    '<div style="font-size:20px;font-weight:800">Venda concluída</div><div class="chip c-ex">CONTINGÊNCIA · ' + L.id + '</div>' +
+    '<div style="font-size:26px;font-weight:800">' + L.totalTxt + '</div><div class="mut">' + esc(L.forma) + ' · operador ' + esc(S.matricula) + '</div></div>' +
+    '<div class="card" style="align-items:center;text-align:center"><div style="font-size:15px;font-weight:800">Nota fiscal</div>' +
+    (L.nf ? '<div class="mut">' + esc(L.nf) + '</div>' : QR + '<div class="mut">Peça ao cliente para ler o QR code e abrir a NFC-e.</div>') +
+    '<div class="mut">Simulação: a emissão real depende da validação com o Fiscal.</div></div>' +
+    '<div class="mut" style="text-align:center">A conciliação desta venda é feita no sistema da loja quando a energia voltar.</div></div>';
+}
+
+function footInner() {
+  var s = S.screen;
+  if (s === 'login') return '<button class="btn g fx" data-act="login"' + (loginOk() ? '' : ' disabled') + '>Continuar</button>';
+  if (s === 'operator') return '<button class="btn g fx" data-act="startSale">Iniciar venda</button>';
+  if (s === 'bag') return '<div class="fx"><div class="mut">Total</div><div style="font-size:20px;font-weight:800">' + BRL(total()) + '</div></div><button class="btn g fx" data-act="go" data-arg="payment"' + (S.cart.length ? '' : ' disabled') + '>Ir para Pagamento</button>';
+  if (s === 'payment') return '<button class="btn g fx" data-act="toNf"' + (payOk() ? '' : ' disabled') + '>Continuar</button>';
+  if (s === 'customer') return '<button class="btn g fx" data-act="finish"' + (contactOk() ? '' : ' disabled') + '>Finalizar venda</button>';
+  if (s === 'done') return '<button class="btn fx" data-act="go" data-arg="home">Início</button><button class="btn g fx" data-act="newSale">Nova venda</button>';
+  return '';
+}
+function footerHTML() {
+  if (S.screen === 'home') {
+    var ic = function (p, l, on) { return '<div class="nv"' + (on ? ' style="color:#3350F0"' : '') + '><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>' + l + '</div>'; };
+    return '<div class="nav">' + ic('<path d="M4 11l8-7 8 7v9H4z"/>', 'Início', true) + ic('<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>', 'Categorias') + ic('<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>', 'Ofertas') + ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/>', 'Pedidos') + ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', 'Perfil') + '</div>';
+  }
+  return '<div class="foot' + (S.screen === 'bag' ? ' bagf' : '') + '" id="d-foot">' + footInner() + '</div>';
+}
+function overlayHTML() {
+  if (S.confirmReset) {
+    return '<div class="ov"><div class="sheet"><div style="font-size:17px;font-weight:800">Reiniciar a simulação?</div>' +
+      '<div class="mut">Volta para a tela de login e apaga a sacola e as vendas feitas nesta demonstração.</div>' +
+      '<div style="display:flex;gap:10px"><button class="btn fx" data-act="cancelReset">Cancelar</button><button class="btn p fx" data-act="doReset">Reiniciar</button></div></div></div>';
+  }
+  if (S.scan) {
+    return '<div class="ov"><div class="sheet"><div class="row"><div style="font-size:17px;font-weight:800">Bipar produto</div><span class="chip c-ok" id="d-scancount">' + S.cart.reduce(function (a, x) { return a + x.qtd; }, 0) + ' item(ns) na sacola</span></div>' +
+      '<div class="cam" id="d-cambox"><video id="cam" playsinline muted autoplay></video><div class="aim"></div></div>' +
+      '<div class="mut" style="font-weight:700;min-height:36px" id="d-camst" aria-live="polite">Abrindo a câmera…</div>' +
+      '<label class="btn p" for="snap" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotografar código de barras</label>' +
+      '<input id="snap" type="file" accept="image/*" capture="environment" hidden>' +
+      '<div class="mut" style="text-align:center">Dica: só o código na foto, de perto, na horizontal e com foco.</div>' +
+      '<label class="lbl" for="ean">Ou digite o EAN</label><div style="display:flex;gap:8px"><input id="ean" class="field" type="text" inputmode="numeric" placeholder="7890000000000" data-in="eanManual" value="' + esc(S.eanManual) + '"><button class="btn p" data-act="addManual">OK</button></div>' +
+      '<button class="btn g" data-act="closeScan">Concluir</button></div></div>';
+  }
+  if (S.adj) {
+    var it = S.cart[S.adj.i];
+    return '<div class="ov"><div class="sheet"><div style="font-size:17px;font-weight:800">Ajustar preço (exceção)</div><div class="mut">' + esc(it.nome) + ' · preço no app ' + BRL(it.precoApp) + '</div><div class="lbl">Motivo</div>' +
+      MOTIVOS.map(function (m, i) { return optBtn(m, S.adj.motivo === m, 'pickMot', i); }).join('') +
+      '<label class="lbl" for="np">Novo preço (R$)</label><input id="np" class="field" type="text" inputmode="decimal" data-in="adjPreco" value="' + esc(S.adj.preco) + '">' +
+      '<div class="mut">Limite automático de desconto: ' + Math.round(LIMIT * 100) + '% (exemplo, configurável). Não precisa de aprovação. Fica registrado para a conciliação.</div>' +
+      (S.adjError ? '<div class="err">' + esc(S.adjError) + '</div>' : '') +
+      '<div style="display:flex;gap:10px"><button class="btn fx" data-act="closeAdj">Cancelar</button><button class="btn p fx" data-act="applyAdj">Aplicar</button></div>' +
+      (it.motivo ? '<button class="lnk" data-act="undoAdj">Desfazer exceção deste item</button>' : '') + '</div></div>';
+  }
+  return '';
+}
+function bodyHTML() {
+  return { login: bLogin, home: bHome, operator: bOperator, bag: bBag, customer: bCustomer, payment: bPayment, done: bDone }[S.screen]();
+}
+
+/* ---------- render ---------- */
+var app = document.getElementById('app');
+function render() {
+  var m = document.getElementById('main'), keep = m && m.dataset.s === S.screen ? m.scrollTop : 0;
+  app.innerHTML = headerHTML() + stripHTML() + '<main id="main" data-s="' + S.screen + '">' + bodyHTML() + '</main>' + footerHTML() + overlayHTML() +
+    (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '');
+  var nm = document.getElementById('main'); if (nm) nm.scrollTop = keep;
+}
+function go(screen) { S.screen = screen; render(); var m = document.getElementById('main'); if (m) m.scrollTop = 0; }
+var toastT;
+function toast(t) { S.toast = t; render(); clearTimeout(toastT); toastT = setTimeout(function () { S.toast = ''; var el = app.querySelector('.toast'); if (el) el.remove(); }, 2200); }
+var DYN = {
+  'd-troco': function () { return esc(trocoTxt()); },
+  'd-carderr': cardErrHTML,
+  'd-res': resultsHTML,
+  'd-foot': footInner
+};
+function refreshDyn() { Object.keys(DYN).forEach(function (id) { var el = document.getElementById(id); if (el) el.innerHTML = DYN[id](); }); }
+
+/* ---------- câmera e leitura de EAN ---------- */
+var CAM = { stream: null, timer: null, controls: null, last: '', lastAt: 0, audio: null };
+var ZXING_URL = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js';
+function camStatus(t) { var el = document.getElementById('d-camst'); if (el) el.textContent = t; }
+function beep() {
+  try {
+    CAM.audio = CAM.audio || new (window.AudioContext || window.webkitAudioContext)();
+    var o = CAM.audio.createOscillator(), g = CAM.audio.createGain();
+    o.frequency.value = 1900; g.gain.value = 0.15; o.connect(g); g.connect(CAM.audio.destination);
+    o.start(); o.stop(CAM.audio.currentTime + 0.09);
+  } catch (e) { /* sem áudio */ }
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+function onCode(code) {
+  var now = Date.now();
+  if (code === CAM.last && now - CAM.lastAt < 2000) return;
+  CAM.last = code; CAM.lastAt = now;
+  var r = findEan(code);
+  if (r.err) { camStatus(r.err); return; }
+  addProduct(r.p); beep();
+  camStatus('Adicionado: ' + r.p.nome + ' · ' + BRL(r.p.preco));
+  var c = document.getElementById('d-scancount');
+  if (c) c.textContent = S.cart.reduce(function (a, x) { return a + x.qtd; }, 0) + ' item(ns) na sacola';
+}
+function loadScript(src) {
+  return new Promise(function (ok, fail) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+}
+function startCam() {
+  var video = document.getElementById('cam');
+  var noLive = function () {
+    var box = document.getElementById('d-cambox'); if (box) box.hidden = true;
+    camStatus('Câmera ao vivo indisponível neste navegador. Toque em "Fotografar código de barras" ou digite o EAN.');
+  };
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { noLive(); return; }
+  var constraints = { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
+  var useNative = function () {
+    return navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
+      if (!S.scan) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      CAM.stream = stream; video.srcObject = stream; video.play();
+      var det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }), busy = false;
+      camStatus('Aponte a câmera para o código de barras.');
+      CAM.timer = setInterval(function () {
+        if (busy || video.readyState < 2) return;
+        busy = true;
+        det.detect(video).then(function (r) { if (r.length) onCode(r[0].rawValue); }).catch(function () {}).then(function () { busy = false; });
+      }, 200);
+    });
+  };
+  var useZxing = function () {
+    return (window.ZXingBrowser ? Promise.resolve() : loadScript(ZXING_URL)).then(function () {
+      if (!S.scan) return;
+      var reader = new window.ZXingBrowser.BrowserMultiFormatReader();
+      camStatus('Aponte a câmera para o código de barras.');
+      return reader.decodeFromConstraints(constraints, video, function (res) { if (res) onCode(res.getText()); })
+        .then(function (controls) { if (!S.scan) controls.stop(); else CAM.controls = controls; });
+    });
+  };
+  var native = 'BarcodeDetector' in window
+    ? window.BarcodeDetector.getSupportedFormats().then(function (f) { return f.indexOf('ean_13') >= 0; }).catch(function () { return false; })
+    : Promise.resolve(false);
+  native.then(function (ok) { return ok ? useNative() : useZxing(); }).catch(noLive);
+}
+/* Plano B (funciona mesmo onde a câmera ao vivo é bloqueada): foto pelo app de câmera do celular */
+/* Leitura insistente da foto: vários tamanhos (reduzir apaga o "moiré" de fotos de tela), recortes do centro,
+   escala de cinza com contraste esticado e dois binarizadores do ZXing no modo TRY_HARDER (que também tenta girar). */
+var ZXLIB_URL = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+var zxReader = null;
+function getZx() {
+  return (window.ZXing && window.ZXing.MultiFormatReader ? Promise.resolve() : loadScript(ZXLIB_URL)).then(function () {
+    if (!zxReader) {
+      var Z = window.ZXing, h = new Map();
+      h.set(Z.DecodeHintType.TRY_HARDER, true);
+      h.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E]);
+      zxReader = new Z.MultiFormatReader(); zxReader.setHints(h);
+    }
+    return zxReader;
+  });
+}
+function zxTry(reader, cv, global) {
+  var Z = window.ZXing;
+  try {
+    var src = new Z.HTMLCanvasElementLuminanceSource(cv);
+    return reader.decodeWithState(new Z.BinaryBitmap(global ? new Z.GlobalHistogramBinarizer(src) : new Z.HybridBinarizer(src))).getText();
+  } catch (e) { return null; }
+}
+function prepCanvas(img, maxDim, crop) {
+  var sx = img.width * crop[0], sy = img.height * crop[1], sw = img.width * crop[2], sh = img.height * crop[3];
+  var k = Math.min(1, maxDim / Math.max(sw, sh)), cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(sw * k)); cv.height = Math.max(1, Math.round(sh * k));
+  var ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  var d = ctx.getImageData(0, 0, cv.width, cv.height), p = d.data, n = cv.width * cv.height, hist = new Uint32Array(256), g = new Uint8Array(n), i;
+  for (i = 0; i < n; i++) { g[i] = (p[4 * i] * 77 + p[4 * i + 1] * 150 + p[4 * i + 2] * 29) >> 8; hist[g[i]]++; }
+  var lo = 0, hi = 255, acc = 0;
+  for (i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * 0.02) { lo = i; break; } }
+  acc = 0;
+  for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.02) { hi = i; break; } }
+  var sc = hi - lo > 10 ? 255 / (hi - lo) : 1;
+  if (hi - lo <= 10) lo = 0;
+  for (i = 0; i < n; i++) { var v = (g[i] - lo) * sc; p[4 * i] = p[4 * i + 1] = p[4 * i + 2] = v; }
+  ctx.putImageData(d, 0, 0);
+  return cv;
+}
+function decodePhoto(file) {
+  camStatus('Lendo o código da foto…');
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onload = function () {
+    URL.revokeObjectURL(url);
+    var CROPS = [[0, 0, 1, 1], [0.15, 0.15, 0.7, 0.7], [0.05, 0.3, 0.9, 0.4]], SIZES = [1600, 1000, 640], tasks = [], i = 0;
+    SIZES.forEach(function (s) { CROPS.forEach(function (c) { tasks.push([s, c]); }); });
+    var native = null;
+    try { if ('BarcodeDetector' in window) native = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }); } catch (e) { native = null; }
+    getZx().catch(function () { return null; }).then(function (reader) {
+      if (!reader && !native) { camStatus('Não consegui carregar o leitor. Confira a internet e tente de novo.'); return; }
+      var step = function () {
+        if (i >= tasks.length) { camStatus('Não encontrei o código na foto. Fotografe só o código, de perto, reto e com foco. Com a folha impressa a leitura é mais fácil.'); return; }
+        var t = tasks[i++], cv = prepCanvas(img, t[0], t[1]);
+        camStatus('Lendo o código da foto… (' + i + '/' + tasks.length + ')');
+        var nat = native ? native.detect(cv).then(function (r) { return r.length ? r[0].rawValue : null; }).catch(function () { return null; }) : Promise.resolve(null);
+        nat.then(function (code) {
+          if (!code && reader) code = zxTry(reader, cv, false) || zxTry(reader, cv, true);
+          if (code) { CAM.last = ''; onCode(code); } else setTimeout(step, 0);
+        });
+      };
+      step();
+    });
+  };
+  img.onerror = function () { camStatus('Não consegui abrir a foto. Tente de novo.'); };
+  img.src = url;
+}
+function stopCam() {
+  clearInterval(CAM.timer); CAM.timer = null;
+  if (CAM.controls) { try { CAM.controls.stop(); } catch (e) {} CAM.controls = null; }
+  if (CAM.stream) { CAM.stream.getTracks().forEach(function (t) { t.stop(); }); CAM.stream = null; }
+}
+
+/* ---------- login simulado ---------- */
+function typeInto(id, key, text, done) {
+  var i = 0, el = document.getElementById(id);
+  S[key] = '';
+  var t = setInterval(function () {
+    i++; S[key] = text.slice(0, i);
+    el = document.getElementById(id); if (el) el.value = S[key];
+    if (i >= text.length) { clearInterval(t); done(); }
+  }, 45);
+}
+
+var A = {
+  simLogin: function () {
+    S.typing = true; S.loginErr = ''; render();
+    typeInto('em', 'email', DEMO_LOGIN.email, function () {
+      typeInto('pw', 'senha', DEMO_LOGIN.senha, function () { S.typing = false; render(); });
+    });
+  },
+  login: function () { if (loginOk()) go('home'); else { S.loginErr = 'Informe o e-mail e a senha do usuário da filial.'; render(); } },
+  go: function (a) { go(a); },
+  back: function () { go(BACK[S.screen] || 'home'); },
+  startSale: function () {
+    if (matOk()) { S.opError = ''; go('bag'); }
+    else { S.opError = 'Digite a matrícula (só números). Exemplo: ' + MAT_EXEMPLO + '.'; render(); }
+  },
+  inc: function (i) { S.cart[i].qtd++; render(); },
+  dec: function (i) { S.cart[i].qtd = Math.max(1, S.cart[i].qtd - 1); render(); },
+  remove: function (i) { S.cart.splice(+i, 1); render(); },
+  openAdj: function (i) { S.adj = { i: +i, motivo: '', preco: '' }; S.adjError = ''; render(); },
+  closeAdj: function () { S.adj = null; S.adjError = ''; render(); },
+  pickMot: function (i) { S.adj.motivo = MOTIVOS[i]; S.adjError = ''; render(); },
+  applyAdj: function () {
+    var a = S.adj, it = S.cart[a.i], v = num(a.preco);
+    if (!a.motivo) S.adjError = 'Escolha o motivo da exceção.';
+    else if (!(v > 0)) S.adjError = 'Informe o novo preço.';
+    else if (v >= it.precoApp) S.adjError = 'O preço de exceção deve ser menor que o preço do app.';
+    else if (v < it.precoApp * (1 - LIMIT) - 0.0001) S.adjError = 'Acima do limite de desconto da contingência (' + Math.round(LIMIT * 100) + '%).';
+    else { it.preco = v; it.motivo = a.motivo; S.adj = null; S.adjError = ''; }
+    render();
+  },
+  undoAdj: function () { var it = S.cart[S.adj.i]; it.preco = it.precoApp; it.motivo = ''; S.adj = null; render(); },
+  addEan: function (code) {
+    var r = findEan(code);
+    if (r.err) { toast(r.err); return; }
+    addProduct(r.p); S.q = ''; toast('Adicionado: ' + r.p.nome);
+  },
+  simScan: function () {
+    /* Bipe simulado: os três produtos de exemplo entram um a um, com som, como se tivessem passado pelo leitor */
+    var lote = CATALOG.slice(0, 3), i = 0;
+    var next = function () {
+      addProduct(lote[i]); beep(); i++;
+      if (i < lote.length) { render(); setTimeout(next, 350); } else toast(lote.length + ' produtos bipados');
+    };
+    next();
+  },
+  openScan: function () { S.scan = true; S.eanManual = ''; S.toast = ''; CAM.last = ''; render(); startCam(); },
+  closeScan: function () { stopCam(); S.scan = false; render(); },
+  addManual: function () {
+    var r = findEan(S.eanManual);
+    if (r.err) { camStatus(r.err); return; }
+    CAM.last = ''; onCode(String(S.eanManual).replace(/\D/g, ''));
+    S.eanManual = ''; var el = document.getElementById('ean'); if (el) el.value = '';
+  },
+  pickContact: function (k) { S.contactType = k; S.contact = (k === 'sms' || k === 'whatsapp') ? S.convPhone : ''; render(); },
+  toNf: function () {
+    if (S.pay === 'conv' && S.convPhone && S.contactType === 'email' && !S.contact) { S.contactType = S.convChannel === 'SMS' ? 'sms' : 'whatsapp'; S.contact = S.convPhone; }
+    go('customer');
+  },
+  askReset: function () { S.confirmReset = true; render(); },
+  cancelReset: function () { S.confirmReset = false; render(); },
+  doReset: function () { stopCam(); S = S0(); go('login'); },
+  pickPay: function (k) {
+    S.pay = k;
+    if (k === 'conv' && !S.convPhone && (S.contactType === 'sms' || S.contactType === 'whatsapp')) { S.convPhone = S.contact; S.convChannel = S.contactType === 'sms' ? 'SMS' : 'WhatsApp'; }
+    render();
+  },
+  pickKind: function (k) { S.cardKind = k; render(); },
+  ocr: function () {
+    S.ocrBusy = true; render();
+    setTimeout(function () { S.ocrBusy = false; S.ocr = true; S.nsu = '051207'; render(); }, 900);
+  },
+  payPix: function () { S.pixPaid = true; render(); },
+  pickChannel: function (k) { S.convChannel = k; render(); },
+  sendToken: function () {
+    if (S.convPhone.replace(/\D/g, '').length < 10) { S.convErr = 'Informe o celular do cliente com DDD.'; render(); return; }
+    S.convErr = ''; S.convSent = true; S.convToken = ''; render();
+  },
+  resendToken: function () { S.convSent = false; S.convToken = ''; S.convErr = ''; render(); },
+  checkToken: function () {
+    if (!/^\d{6}$/.test(S.convToken)) { S.convErr = 'O token tem 6 números.'; render(); return; }
+    S.convErr = ''; S.convOk = true; render();
+  },
+  finish: function () {
+    var forma = S.pay === 'cash' ? 'Dinheiro' : S.pay === 'card' ? 'Cartão ' + S.cardKind.toLowerCase() : S.pay === 'pix' ? 'Pix' : 'Convênio';
+    var id = 'S-' + String(S.sales.length + 1).padStart(4, '0'), t = total();
+    S.sales.push({ id: id, hora: hhmm(), forma: forma, total: t, op: S.matricula });
+    var nf = S.contactType === 'qr' ? '' : 'NFC-e enviada para ' + S.contact + (S.contactType === 'email' ? '' : ' (' + (S.contactType === 'sms' ? 'SMS' : 'WhatsApp') + ')');
+    S.last = { id: id, forma: forma, totalTxt: BRL(t), nf: nf };
+    go('done');
+  },
+  newSale: function () {
+    S.cart = []; S.q = ''; S.contact = ''; S.contactType = 'email'; S.pay = ''; S.cashRecv = ''; S.nsu = ''; S.last4 = ''; S.ocr = false; S.pixPaid = false;
+    S.convPhone = ''; S.convSent = false; S.convToken = ''; S.convErr = ''; S.convOk = false;
+    go('bag');
+  }
+};
+
+app.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-act]');
+  if (!t || t.disabled) return;
+  var f = A[t.dataset.act];
+  if (f) f(t.dataset.arg);
+});
+app.addEventListener('input', function (e) {
+  var f = e.target.dataset && e.target.dataset.in;
+  if (!f) return;
+  var v = e.target.value;
+  if (f === 'matricula') { S.matricula = v.trim(); S.opError = ''; }
+  else if (f === 'nsu') { S.nsu = v.trim(); S.ocr = false; }
+  else if (f === 'last4' || f === 'convToken') S[f] = v.trim();
+  else if (f === 'adjPreco') { S.adj.preco = v; S.adjError = ''; }
+  else { S[f] = v; if (f === 'email' || f === 'senha') S.loginErr = ''; }
+  refreshDyn();
+});
+app.addEventListener('change', function (e) {
+  if (e.target.id === 'snap' && e.target.files && e.target.files[0]) { decodePhoto(e.target.files[0]); e.target.value = ''; }
+});
+app.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' || !e.target.dataset) return;
+  if (e.target.dataset.in === 'eanManual') A.addManual();
+  else if (e.target.dataset.in === 'q' && /^\d{8,14}$/.test(S.q.trim())) A.addEan(S.q.trim());
+});
+
+render();
+</script>
+</body>
+</html>
