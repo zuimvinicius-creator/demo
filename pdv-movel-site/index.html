@@ -64,6 +64,9 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .cam{position:relative;width:100%;aspect-ratio:4/3;background:#111;border-radius:12px;overflow:hidden}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
 .aim{position:absolute;left:10%;right:10%;top:50%;height:2px;background:#FF4D4D;box-shadow:0 0 8px #FF4D4D}
+.cam::after{content:"";position:absolute;inset:0;border:6px solid #66CB9B;border-radius:12px;opacity:0;pointer-events:none}
+.cam.hit::after{animation:hit .5s ease-out}
+@keyframes hit{0%{opacity:1}100%{opacity:0}}
 .toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:6;background:#1C1C1C;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:700;text-align:center}
 </style>
 </head>
@@ -378,26 +381,42 @@ var DYN = {
 function refreshDyn() { Object.keys(DYN).forEach(function (id) { var el = document.getElementById(id); if (el) el.innerHTML = DYN[id](); }); }
 
 /* ---------- câmera e leitura de EAN ---------- */
-var CAM = { stream: null, timer: null, controls: null, last: '', lastAt: 0, audio: null };
+var CAM = { stream: null, timer: null, controls: null, last: '', lastAt: 0, lastSeen: 0, audio: null };
 var ZXING_URL = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js';
 function camStatus(t) { var el = document.getElementById('d-camst'); if (el) el.textContent = t; }
-function beep() {
+/* No celular o áudio só toca se for "destravado" dentro de um toque do usuário: chamado ao abrir o leitor */
+function unlockAudio() {
   try {
     CAM.audio = CAM.audio || new (window.AudioContext || window.webkitAudioContext)();
-    var o = CAM.audio.createOscillator(), g = CAM.audio.createGain();
-    o.frequency.value = 1900; g.gain.value = 0.15; o.connect(g); g.connect(CAM.audio.destination);
-    o.start(); o.stop(CAM.audio.currentTime + 0.09);
+    if (CAM.audio.state === 'suspended') CAM.audio.resume();
+    var b = CAM.audio.createBuffer(1, 1, 22050), s = CAM.audio.createBufferSource();
+    s.buffer = b; s.connect(CAM.audio.destination); s.start(0);
   } catch (e) { /* sem áudio */ }
-  if (navigator.vibrate) navigator.vibrate(60);
 }
+function beep() {
+  try {
+    if (!CAM.audio) unlockAudio();
+    var a = CAM.audio;
+    if (a.state === 'suspended') a.resume();
+    var o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+    o.type = 'square'; o.frequency.value = 2400;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.13);
+  } catch (e) { /* sem áudio */ }
+  try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) { /* sem vibração */ }
+  var box = document.getElementById('d-cambox');
+  if (box) { box.classList.remove('hit'); void box.offsetWidth; box.classList.add('hit'); }
+}
+/* Como um leitor de verdade: o mesmo código só soma de novo depois de sair da frente da câmera */
 function onCode(code) {
   var now = Date.now();
-  if (code === CAM.last && now - CAM.lastAt < 2000) return;
-  CAM.last = code; CAM.lastAt = now;
+  if (code === CAM.last && now - CAM.lastSeen < 1200) { CAM.lastSeen = now; return; }
+  if (now - CAM.lastAt < 600) return;
+  CAM.last = code; CAM.lastAt = now; CAM.lastSeen = now;
   var r = findEan(code);
   if (r.err) { camStatus(r.err); return; }
   addProduct(r.p); beep();
-  camStatus('Adicionado: ' + r.p.nome + ' · ' + BRL(r.p.preco));
+  camStatus('Adicionado: ' + r.p.nome + ' · ' + BRL(r.p.preco) + '. Para outra unidade, afaste e bipe de novo.');
   var c = document.getElementById('d-scancount');
   if (c) c.textContent = S.cart.reduce(function (a, x) { return a + x.qtd; }, 0) + ' item(ns) na sacola';
 }
@@ -569,7 +588,7 @@ var A = {
     };
     next();
   },
-  openScan: function () { S.scan = true; S.eanManual = ''; S.toast = ''; CAM.last = ''; render(); startCam(); },
+  openScan: function () { unlockAudio(); S.scan = true; S.eanManual = ''; S.toast = ''; CAM.last = ''; render(); startCam(); },
   closeScan: function () { stopCam(); S.scan = false; render(); },
   addManual: function () {
     var r = findEan(S.eanManual);
